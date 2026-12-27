@@ -1,0 +1,11 @@
+{
+  "name": "يا واد يا شاطر يا لعيب",
+  "short_name": "يا شاطر يا لعيب",
+  "description": "منصة تعليمية ذكية وشخصية بالكشكول الذكي والعوالم التعليمية",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B1530",
+  "theme_color": "#0B1530",
+  "lang": "ar",
+  "dir": "rtl"
+}

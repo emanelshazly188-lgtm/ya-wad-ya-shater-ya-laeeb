@@ -1,0 +1,145 @@
+/* ============================================================================
+   Smart Handwritten School Notebook Styles (Arabic + English + Equations)
+   ============================================================================ */
+
+.font-aref-ruqaa { font-family: 'Aref Ruqaa', 'Amiri', 'Cairo', serif; }
+.font-amiri { font-family: 'Amiri', 'Traditional Arabic', serif; }
+.font-reem-kufi { font-family: 'Reem Kufi', 'Cairo', sans-serif; }
+.font-cairo { font-family: 'Cairo', sans-serif; }
+.font-patrick { font-family: 'Patrick Hand', 'Cairo', cursive; }
+.font-caveat { font-family: 'Caveat', 'Aref Ruqaa', cursive; }
+
+.notebook-sheet {
+  position: relative;
+  background-color: #fffdf6;
+  color: #1e293b;
+  border-radius: 18px;
+  border: 1px solid #e2d8be;
+  box-shadow: 0 16px 40px rgba(4, 10, 26, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+  padding: 2rem 2.2rem 2rem 3.4rem;
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+}
+
+[dir='rtl'] .notebook-sheet {
+  padding: 2rem 3.5rem 2rem 2.2rem;
+}
+
+/* Paper Variants */
+.paper-lined {
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 35px,
+      rgba(59, 130, 246, 0.22) 35px,
+      rgba(59, 130, 246, 0.22) 36px
+    );
+  background-size: 100% 36px;
+}
+
+.paper-grid {
+  background-image:
+    linear-gradient(to right, rgba(59, 130, 246, 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(59, 130, 246, 0.16) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.paper-blank {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Red Margin Line & Binding Holes */
+.notebook-margin-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 2.5rem;
+  width: 2px;
+  background: rgba(239, 68, 68, 0.38);
+  pointer-events: none;
+}
+
+[dir='ltr'] .notebook-margin-line {
+  right: auto;
+  left: 2.5rem;
+}
+
+.notebook-holes {
+  position: absolute;
+  top: 1.5rem;
+  bottom: 1.5rem;
+  right: 0.7rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+[dir='ltr'] .notebook-holes {
+  right: auto;
+  left: 0.7rem;
+}
+
+.notebook-hole {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #0b1530;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
+  opacity: 0.65;
+}
+
+/* Heading Styles inside Notebook */
+.nb-heading-ribbon {
+  display: inline-block;
+  padding: 0.35rem 1.1rem;
+  border-radius: 10px 4px 10px 4px;
+  border-right: 5px solid #f5b82e;
+  font-weight: 700;
+}
+
+.nb-heading-badge {
+  display: inline-block;
+  padding: 0.35rem 1rem;
+  border-radius: 999px;
+  border: 2px dashed #2997ff;
+  font-weight: 700;
+}
+
+.nb-heading-underline {
+  display: inline-block;
+  padding-bottom: 0.25rem;
+  border-bottom: 3px solid #f5b82e;
+  font-weight: 700;
+}
+
+.nb-equation-box {
+  background: rgba(41, 151, 255, 0.09);
+  border: 1.5px solid rgba(41, 151, 255, 0.45);
+  border-radius: 12px;
+  padding: 0.65rem 1rem;
+  margin: 0.55rem 0;
+  font-weight: 700;
+  direction: auto;
+}
+
+.nb-ai-addition {
+  background: rgba(245, 184, 46, 0.15);
+  border: 1.5px dashed #d97706;
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+  margin-top: 0.85rem;
+  color: #78350f;
+}
+
+.nb-personal-note {
+  background: #fef9c3;
+  color: #422006;
+  border-right: 4px solid #eab308;
+  border-radius: 8px;
+  padding: 0.6rem 0.85rem;
+  margin-top: 0.65rem;
+  font-size: 0.9em;
+}
