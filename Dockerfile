@@ -1,5 +1,8 @@
 FROM node:24-slim
 
+LABEL org.opencontainers.image.source="https://github.com/emanelshazly188-lgtm/ya-wad-ya-shater-ya-laeeb"
+LABEL org.opencontainers.image.description="Ya Wad Ya Shater Ya Laeeb — AI-Powered Personalized Educational Platform"
+
 WORKDIR /app
 
 # Install backend dependencies
