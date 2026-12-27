@@ -1,6 +1,14 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { GraduationCap, BookOpenCheck, Users, Sparkles, ShieldCheck, NotebookPen } from 'lucide-react';
+import {
+  GraduationCap,
+  BookOpenCheck,
+  Users,
+  Sparkles,
+  ShieldCheck,
+  NotebookPen,
+  ArrowLeft,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useCompanion } from '../context/CompanionContext';
 import { BrandLogo } from '../components/BrandLogo';
@@ -27,46 +35,92 @@ export function SplashWelcomePage() {
   const doors = [
     {
       role: 'student',
-      emoji: '🎓',
+      image: '/assets/characters/student-boy.jpg',
+      secondaryImage: '/assets/characters/student-girl.jpg',
       title: 'أنا طالب',
-      subtitle: 'ادخل عالمك التعليمي، اختار شخصيتك، وذاكر من كشكولك الذكي بخط اليد!',
-      badge: '4 عوالم تعليمية + 9 ثيمات',
-      icon: <GraduationCap size={26} color="#F5B82E" />,
+      subtitle: 'ادخل عالمك التعليمي، اختار شخصيتك الأنمي، وذاكر من كشكولك الذكي بخط اليد.',
+      badge: '4 عوالم تعليمية · 9 ثيمات',
+      icon: <GraduationCap size={22} color="#F5B82E" />,
     },
     {
       role: 'teacher',
-      emoji: '👨‍🏫',
+      image: '/assets/characters/teacher-hero.jpg',
       title: 'أنا مدرس',
       subtitle: 'أنشئ فصولك، ارفع صورة السبورة أو الملف، وولّد كشكولًا واختبارات لطلابك بدقائق.',
-      badge: 'مراجعة OCR + اعتماد قبل النشر',
-      icon: <BookOpenCheck size={26} color="#2997FF" />,
+      badge: 'مراجعة OCR · اعتماد قبل النشر',
+      icon: <BookOpenCheck size={22} color="#2997FF" />,
     },
     {
       role: 'parent',
-      emoji: '👨‍👩‍👧',
+      image: '/assets/characters/parent-hero.jpg',
       title: 'أنا ولي أمر',
       subtitle: 'اربط حسابك بحساب ابنك أو بنتك وتابع التقدم الدراسي والمهارات بوضوح وأمان.',
       badge: 'تقارير إيجابية وضوابط حماية',
-      icon: <Users size={26} color="#22C55E" />,
+      icon: <Users size={22} color="#22C55E" />,
     },
   ];
 
   return (
-    <main className="app-container" style={{ paddingTop: '2rem', paddingBottom: '4.5rem' }}>
-      {/* Animated Hero Splash Banner */}
+    <main className="app-container" style={{ paddingTop: '1.75rem', paddingBottom: '5.5rem' }}>
+      {/* Animated Hero Splash Banner with Egyptian Anime Cast & Floating Mascots */}
       <section
         className="card card-gold"
         style={{
           textAlign: 'center',
-          padding: '2.2rem 1.5rem',
+          padding: '2.1rem 1.5rem',
           background:
-            'radial-gradient(circle at top center, rgba(41,151,255,0.22), transparent 55%), linear-gradient(155deg, #132248 0%, #0B1530 100%)',
+            'radial-gradient(circle at top center, rgba(41,151,255,0.24), transparent 58%), linear-gradient(155deg, #132248 0%, #0B1530 100%)',
           marginBottom: '1.75rem',
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 18, marginBottom: 14 }}>
-          <BrandLogo size={68} />
-          <CompanionSvg type="robot" state="welcome" size={76} />
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            gap: 16,
+            flexWrap: 'wrap',
+            marginBottom: 16,
+          }}
+        >
+          <img
+            src="/assets/characters/student-boy.jpg"
+            alt="طالب أنمي"
+            style={{
+              width: 78,
+              height: 78,
+              borderRadius: 22,
+              objectFit: 'cover',
+              border: '2.5px solid #2997FF',
+              boxShadow: '0 10px 24px rgba(0,0,0,0.4)',
+            }}
+          />
+          <BrandLogo size={64} />
+          <CompanionSvg type="robot" state="welcome" size={84} floating />
+          <img
+            src="/assets/characters/companion-racecar.jpg"
+            alt="العربية الذكية المرافقة"
+            style={{
+              width: 78,
+              height: 78,
+              borderRadius: 22,
+              objectFit: 'cover',
+              border: '2.5px solid #F5B82E',
+              boxShadow: '0 10px 24px rgba(0,0,0,0.4)',
+            }}
+          />
+          <img
+            src="/assets/characters/student-girl.jpg"
+            alt="طالبة أنمي"
+            style={{
+              width: 78,
+              height: 78,
+              borderRadius: 22,
+              objectFit: 'cover',
+              border: '2.5px solid #2997FF',
+              boxShadow: '0 10px 24px rgba(0,0,0,0.4)',
+            }}
+          />
         </div>
 
         <span className="badge badge-gold" style={{ marginBottom: 12 }}>
@@ -80,7 +134,7 @@ export function SplashWelcomePage() {
 
         <p
           style={{
-            fontSize: '1.2rem',
+            fontSize: '1.18rem',
             fontWeight: 700,
             color: 'var(--gold-400)',
             margin: '0 auto 0.65rem',
@@ -96,7 +150,7 @@ export function SplashWelcomePage() {
         </p>
       </section>
 
-      {/* Three Animated Doors */}
+      {/* Three Animated Doors with Anime Portraits */}
       <section aria-label="اختيار نوع المستخدم" style={{ marginBottom: '2rem' }}>
         <h2 style={{ textAlign: 'center', marginBottom: '1rem', fontSize: '1.3rem' }}>
           أنت طالب ولا مدرس ولا ولي أمر؟
@@ -110,24 +164,66 @@ export function SplashWelcomePage() {
               onClick={() => navigate(`/auth?role=${door.role}&mode=register`)}
               style={{ color: 'var(--text-primary)' }}
             >
-              <div style={{ fontSize: '2.8rem', marginBottom: 8 }}>{door.emoji}</div>
+              {door.secondaryImage ? (
+                <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', marginBottom: 12 }}>
+                  <img
+                    src={door.image}
+                    alt={door.title}
+                    style={{
+                      width: 96,
+                      height: 96,
+                      borderRadius: 24,
+                      objectFit: 'cover',
+                      border: '3px solid #F5B82E',
+                      boxShadow: '0 10px 24px rgba(0,0,0,0.4)',
+                      marginInlineEnd: -14,
+                      zIndex: 2,
+                    }}
+                  />
+                  <img
+                    src={door.secondaryImage}
+                    alt="طالبة أنمي"
+                    style={{
+                      width: 96,
+                      height: 96,
+                      borderRadius: 24,
+                      objectFit: 'cover',
+                      border: '3px solid #2997FF',
+                      boxShadow: '0 10px 24px rgba(0,0,0,0.4)',
+                    }}
+                  />
+                </div>
+              ) : (
+                <img src={door.image} alt={door.title} className="door-character-art" />
+              )}
+
               <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                 {door.icon}
                 <span style={{ fontSize: '1.35rem', fontWeight: 900 }}>{door.title}</span>
               </div>
-              <p style={{ color: 'var(--text-secondary)', fontSize: '0.94rem', lineHeight: 1.65, minHeight: 68 }}>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '0.93rem', lineHeight: 1.65, minHeight: 66 }}>
                 {door.subtitle}
               </p>
               <span className="badge badge-gold">{door.badge}</span>
-              <div style={{ marginTop: 14, fontWeight: 800, color: 'var(--accent-primary)' }}>
-                افتح الباب وابدأ الآن ←
+              <div
+                style={{
+                  marginTop: 14,
+                  fontWeight: 800,
+                  color: 'var(--accent-primary)',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                }}
+              >
+                افتح الباب وابدأ الآن
+                <ArrowLeft size={16} />
               </div>
             </button>
           ))}
         </div>
       </section>
 
-      {/* Feature Highlights + Quick Demo Login CTA */}
+      {/* Feature Highlights */}
       <section className="grid-3" style={{ marginBottom: '1.5rem' }}>
         <div className="card">
           <NotebookPen size={24} color="#F5B82E" />
@@ -141,8 +237,8 @@ export function SplashWelcomePage() {
           <Sparkles size={24} color="#2997FF" />
           <h3 style={{ margin: '0.5rem 0 0.35rem' }}>عوالم وشخصيات بلا قيود</h3>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', margin: 0, lineHeight: 1.6 }}>
-            4 عوالم حسب المرحلة العمرية و9 ثيمات حرة الاختيار (أنمي، كرة قدم، سباقات، فضاء، فن...) مع رفيق متحرك
-            وصوت تعليمي مجاني.
+            4 عوالم حسب المرحلة العمرية و9 ثيمات حرة الاختيار مع شخصيات أنمي وتشيبي أصلية ورفيق متحرك وصوت تعليمي
+            مجاني.
           </p>
         </div>
         <div className="card">

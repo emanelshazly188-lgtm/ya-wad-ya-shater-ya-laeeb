@@ -16,11 +16,16 @@ import {
   ArrowRight,
   Plus,
   Trash2,
+  BookOpen,
+  Calculator,
+  StickyNote,
 } from 'lucide-react';
 import { apiRequest } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useCompanion } from '../context/CompanionContext';
 import { BidiMathText } from '../components/BidiMathText';
+import { AppIcon } from '../components/IconBadge';
+import { NOTEBOOK_STICKERS } from '../constants/catalog';
 import type { NotebookPage, QuizQuestion, StudentNotebookConfig } from '../types';
 
 const FONT_OPTIONS = [
@@ -47,7 +52,20 @@ const HIGHLIGHT_COLORS = [
   { color: '#FBCFE8', name: 'وردي لطيف' },
 ];
 
-const STICKERS = ['⭐', '🏆', '💡', '⚽', '🚀', '🎯', '🔥', '📌'];
+const LEGACY_EMOJI_TO_ICON: Record<string, string> = {
+  '⭐': 'star',
+  '🏆': 'trophy',
+  '💡': 'idea',
+  '⚽': 'trophy',
+  '🚀': 'rocket',
+  '🎯': 'target',
+  '🔥': 'flame',
+  '📌': 'pin',
+};
+
+function resolveStickerKey(raw: string): string {
+  return LEGACY_EMOJI_TO_ICON[raw] || raw;
+}
 
 export function LessonWorkspacePage() {
   const { lessonId } = useParams();
@@ -289,14 +307,14 @@ export function LessonWorkspacePage() {
                   className={`btn btn-sm ${nb.notebook_mode === 'faithful' ? 'btn-primary' : 'btn-ghost'}`}
                   onClick={() => saveNotebook({ notebook_mode: 'faithful' })}
                 >
-                  📘 نسخة مطابقة (كلام المدرس فقط)
+                  <BookOpen size={15} /> نسخة مطابقة (كلام المدرس فقط)
                 </button>
                 <button
                   type="button"
                   className={`btn btn-sm ${nb.notebook_mode === 'personalized' ? 'btn-primary' : 'btn-ghost'}`}
                   onClick={() => saveNotebook({ notebook_mode: 'personalized' })}
                 >
-                  ✨ نسخة تعليمية (مع شرح مبسّط مميّز)
+                  <Sparkles size={15} /> نسخة تعليمية (مع شرح مبسّط مميّز)
                 </button>
               </div>
 
@@ -427,17 +445,22 @@ export function LessonWorkspacePage() {
 
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                 <span style={{ fontSize: '0.82rem', fontWeight: 700 }}>ملصقات الكشكول:</span>
-                {STICKERS.map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    className={`btn btn-sm ${nb.stickers.includes(s) ? 'btn-primary' : 'btn-ghost'}`}
-                    style={{ padding: '2px 7px', fontSize: '1rem' }}
-                    onClick={() => toggleSticker(s)}
-                  >
-                    {s}
-                  </button>
-                ))}
+                {NOTEBOOK_STICKERS.map((s) => {
+                  const normalized = (nb.stickers || []).map(resolveStickerKey);
+                  const active = normalized.includes(s.id);
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      title={s.label}
+                      className={`btn btn-sm ${active ? 'btn-primary' : 'btn-ghost'}`}
+                      style={{ padding: '4px 8px' }}
+                      onClick={() => toggleSticker(s.id)}
+                    >
+                      <AppIcon name={s.id} size={15} color={active ? '#0B1530' : s.color} />
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -491,7 +514,13 @@ export function LessonWorkspacePage() {
                   </h2>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: 'Cairo, sans-serif', fontSize: '0.78rem', color: '#475569' }}>
                     {idx === 0 && nb.stickers.length > 0 && (
-                      <span style={{ fontSize: '1.25rem' }}>{nb.stickers.join(' ')}</span>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                        {nb.stickers.map((raw, sIdx) => {
+                          const key = resolveStickerKey(raw);
+                          const meta = NOTEBOOK_STICKERS.find((x) => x.id === key);
+                          return <AppIcon key={`${key}-${sIdx}`} name={key} size={18} color={meta?.color || '#D97706'} />;
+                        })}
+                      </span>
                     )}
                     <span>صفحة {page.pageNumber} · {lesson.subject}</span>
                   </div>
@@ -510,8 +539,9 @@ export function LessonWorkspacePage() {
                   }
                   if (block.type === 'equation') {
                     return (
-                      <div key={block.id} className="nb-equation-box">
-                        📐 <BidiMathText text={block.text} />
+                      <div key={block.id} className="nb-equation-box" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <Calculator size={18} color="#2997FF" style={{ flexShrink: 0 }} />
+                        <span><BidiMathText text={block.text} /></span>
                       </div>
                     );
                   }
@@ -527,7 +557,10 @@ export function LessonWorkspacePage() {
                   <div style={{ marginTop: 16 }}>
                     {(nb.personal_notes || []).map((note) => (
                       <div key={note.id} className="nb-personal-note" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                        <span>📝 ملاحظتي: {note.text}</span>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                          <StickyNote size={15} color="#B45309" />
+                          ملاحظتي: {note.text}
+                        </span>
                         <button
                           type="button"
                           className="btn btn-ghost btn-sm no-print"
@@ -674,8 +707,8 @@ export function LessonWorkspacePage() {
                       </div>
 
                       {shownHints[q.id] && q.hint && (
-                        <div className="badge badge-gold" style={{ display: 'block', padding: '0.5rem 0.8rem', borderRadius: 10, marginBottom: 10 }}>
-                          💡 تلميح: {q.hint}
+                        <div className="badge badge-gold" style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '0.5rem 0.8rem', borderRadius: 10, marginBottom: 10 }}>
+                          <Lightbulb size={15} /> تلميح: {q.hint}
                         </div>
                       )}
 
@@ -779,14 +812,14 @@ export function LessonWorkspacePage() {
                         className={`btn btn-sm ${st === 'known' ? 'btn-primary' : 'btn-ghost'}`}
                         onClick={() => setCardStatus({ ...cardStatus, [fc.id]: 'known' })}
                       >
-                        ✅ فهمتها
+                        <CheckCircle2 size={14} /> فهمتها
                       </button>
                       <button
                         type="button"
                         className={`btn btn-sm ${st === 'review' ? 'btn-secondary' : 'btn-ghost'}`}
                         onClick={() => setCardStatus({ ...cardStatus, [fc.id]: 'review' })}
                       >
-                        🔁 أحتاج مراجعتها
+                        <RotateCcw size={14} /> أحتاج مراجعتها
                       </button>
                     </div>
                   </div>

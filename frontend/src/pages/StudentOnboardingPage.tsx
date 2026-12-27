@@ -5,6 +5,7 @@ import { apiRequest } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useCompanion } from '../context/CompanionContext';
 import {
+  AVATAR_PRESETS,
   COMPANION_OPTIONS,
   INTEREST_LIST,
   LEARNING_WORLDS,
@@ -12,7 +13,7 @@ import {
   SUBJECT_LIST,
   THEME_OPTIONS,
 } from '../constants/catalog';
-import { CompanionSvg } from '../components/CompanionWidget';
+import { AppIcon } from '../components/IconBadge';
 import type { AuthPayload, StageId, StudentProfile } from '../types';
 
 export function StudentOnboardingPage() {
@@ -29,6 +30,7 @@ export function StudentOnboardingPage() {
   const [subjects, setSubjects] = useState<string[]>(existing?.subjects || ['الرياضيات', 'العلوم', 'اللغة العربية']);
   const [interests, setInterests] = useState<string[]>(existing?.interests || ['كرة القدم', 'الأنمي']);
   const [themeId, setThemeId] = useState(existing?.theme_id || 'anime');
+  const [avatarStyle, setAvatarStyle] = useState(existing?.avatar_config?.style || 'boy_anime');
   const [companionType, setCompanionType] = useState(existing?.companion_type || 'robot');
   const [companionName, setCompanionName] = useState(existing?.companion_name || 'زيكو');
   const [preferredLanguage, setPreferredLanguage] = useState<'ar' | 'en'>('ar');
@@ -69,6 +71,11 @@ export function StudentOnboardingPage() {
           theme_id: themeId,
           companion_type: companionType,
           companion_name: companionName.trim() || 'زيكو',
+          avatar_config: {
+            ...(existing?.avatar_config || {}),
+            style: avatarStyle,
+            palette: 'navy-gold',
+          },
           preferred_language: preferredLanguage,
           accessibility: { audioEnabled, reducedMotion },
         },
@@ -90,7 +97,7 @@ export function StudentOnboardingPage() {
   const activeWorld = LEARNING_WORLDS[stageMeta.world];
 
   return (
-    <main className="app-container" style={{ maxWidth: 980, paddingBottom: '4.5rem' }}>
+    <main className="app-container" style={{ maxWidth: 980 }}>
       <form onSubmit={handleFinish} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
         <section className="card card-gold">
           <span className="badge badge-gold">
@@ -99,7 +106,7 @@ export function StudentOnboardingPage() {
           </span>
           <h1 style={{ margin: '0.5rem 0 0.3rem' }}>صمّم رحلتك في «يا واد يا شاطر يا لعيب»</h1>
           <p style={{ margin: 0, color: 'var(--text-secondary)' }}>
-            اختار مرحلتك الدراسية، ثيم العالم اللي بتحبه، والشخصية اللي هترافقك. تقدر تغيّر كل ده في أي وقت!
+            اختار مرحلتك الدراسية، أفاتارك الأنمي، ثيم العالم اللي بتحبه، والشخصية اللي هترافقك. تقدر تغيّر كل ده في أي وقت!
           </p>
         </section>
 
@@ -126,8 +133,10 @@ export function StudentOnboardingPage() {
                     color: 'var(--text-primary)',
                   }}
                 >
-                  <div style={{ fontSize: '1.7rem' }}>{w.emoji}</div>
-                  <div style={{ fontWeight: 800, marginTop: 4 }}>{opt.label_ar}</div>
+                  <div style={{ color: 'var(--accent-primary)', marginBottom: 6 }}>
+                    <AppIcon name={w.icon} size={26} />
+                  </div>
+                  <div style={{ fontWeight: 800 }}>{opt.label_ar}</div>
                   <div style={{ fontSize: '0.82rem', color: 'var(--accent-primary)', fontWeight: 700 }}>{w.name_ar}</div>
                 </button>
               );
@@ -165,7 +174,8 @@ export function StudentOnboardingPage() {
           </div>
 
           <div className="badge badge-gold" style={{ marginTop: 12 }}>
-            عالمك المفعّل تلقائيًا: {activeWorld.emoji} {activeWorld.name_ar} — {activeWorld.subtitle_ar}
+            <AppIcon name={activeWorld.icon} size={15} />
+            عالمك المفعّل تلقائيًا: {activeWorld.name_ar} — {activeWorld.subtitle_ar}
           </div>
           {stage === 'kindergarten' && (
             <p style={{ color: '#4ade80', fontSize: '0.86rem', marginBottom: 0 }}>
@@ -174,9 +184,42 @@ export function StudentOnboardingPage() {
           )}
         </section>
 
-        {/* Step 2: Subjects & Interests */}
+        {/* Step 2: Avatar Portrait Selection */}
         <section className="card">
-          <h2 style={{ marginTop: 0 }}>2. موادك الدراسية واهتماماتك</h2>
+          <h2 style={{ marginTop: 0 }}>2. اختار شخصية الأفاتار الخاصة بك</h2>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))', gap: 10 }}>
+            {AVATAR_PRESETS.slice(0, 6).map((preset) => {
+              const active = avatarStyle === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => setAvatarStyle(preset.id)}
+                  className="card"
+                  style={{
+                    cursor: 'pointer',
+                    padding: '0.65rem',
+                    textAlign: 'center',
+                    borderColor: active ? 'var(--accent-primary)' : 'var(--border-subtle)',
+                    background: active ? 'var(--bg-elevated)' : 'var(--bg-surface)',
+                    color: 'var(--text-primary)',
+                  }}
+                >
+                  <img
+                    src={preset.image}
+                    alt={preset.label_ar}
+                    style={{ width: 76, height: 76, borderRadius: 18, objectFit: 'cover', display: 'block', margin: '0 auto 6px' }}
+                  />
+                  <div style={{ fontSize: '0.8rem', fontWeight: 700 }}>{preset.label_ar}</div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Step 3: Subjects & Interests */}
+        <section className="card">
+          <h2 style={{ marginTop: 0 }}>3. موادك الدراسية واهتماماتك</h2>
           <label className="label">المواد التي تدرسها:</label>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
             {SUBJECT_LIST.map((sub) => (
@@ -206,9 +249,9 @@ export function StudentOnboardingPage() {
           </div>
         </section>
 
-        {/* Step 3: Free-choice Learning Theme */}
+        {/* Step 4: Free-choice Learning Theme */}
         <section className="card">
-          <h2 style={{ marginTop: 0 }}>3. اختار ثيم عالمك المفضل (اختيار حر تمامًا لكل الطلاب)</h2>
+          <h2 style={{ marginTop: 0 }}>4. اختار ثيم عالمك المفضل (اختيار حر تمامًا لكل الطلاب)</h2>
           <div className="grid-3">
             {THEME_OPTIONS.map((t) => {
               const active = themeId === t.id;
@@ -227,17 +270,20 @@ export function StudentOnboardingPage() {
                     color: 'var(--text-primary)',
                   }}
                 >
-                  <div style={{ fontSize: '1.4rem' }}>{t.icon} {t.name_ar}</div>
-                  <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: 4 }}>{t.motif_ar}</div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 800 }}>
+                    <AppIcon name={t.icon} size={20} color="var(--accent-primary)" />
+                    <span>{t.name_ar}</span>
+                  </div>
+                  <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: 6 }}>{t.motif_ar}</div>
                 </button>
               );
             })}
           </div>
         </section>
 
-        {/* Step 4: Companion Character & Audio/Motion */}
+        {/* Step 5: Companion Character & Audio/Motion */}
         <section className="card">
-          <h2 style={{ marginTop: 0 }}>4. اختار شخصيتك المرافقة وتفضيلات الصوت والحركة</h2>
+          <h2 style={{ marginTop: 0 }}>5. اختار شخصيتك المرافقة وتفضيلات الصوت والحركة</h2>
           <div className="grid-3" style={{ marginBottom: 14 }}>
             {COMPANION_OPTIONS.map((c) => {
               const active = companionType === c.id;
@@ -254,14 +300,24 @@ export function StudentOnboardingPage() {
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
-                    gap: 10,
+                    gap: 12,
                     padding: '0.75rem',
                     borderColor: active ? 'var(--accent-primary)' : 'var(--border-subtle)',
                     background: active ? 'var(--bg-elevated)' : 'var(--bg-surface)',
                     color: 'var(--text-primary)',
                   }}
                 >
-                  <CompanionSvg type={c.id} state={active ? 'celebration' : 'idle'} size={52} />
+                  <img
+                    src={c.cardImage}
+                    alt={c.name_ar}
+                    style={{
+                      width: 58,
+                      height: 58,
+                      borderRadius: 16,
+                      objectFit: 'cover',
+                      border: `2px solid ${active ? '#F5B82E' : 'var(--border-subtle)'}`,
+                    }}
+                  />
                   <div style={{ textAlign: 'start' }}>
                     <div style={{ fontWeight: 800 }}>{c.name_ar}</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>الاسم الافتراضي: {c.defaultName}</div>
@@ -292,10 +348,10 @@ export function StudentOnboardingPage() {
           </div>
         </section>
 
-        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
           <button className="btn btn-primary btn-lg" disabled={saving} type="submit">
             <CheckCircle2 size={20} />
-            {saving ? 'جاري حفظ عالمك...' : 'احفظ وادخل عالمي التعليمي الآن!'}
+            {saving ? 'جاري حفظ عالمك...' : 'احفظ وادخل عالمي التعليمي الآن'}
           </button>
         </div>
       </form>

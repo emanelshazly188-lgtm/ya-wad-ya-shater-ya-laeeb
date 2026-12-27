@@ -10,6 +10,7 @@ import {
   Cpu,
   UserCircle2,
   Home,
+  Star,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -78,7 +79,8 @@ export function NavigationShell() {
                   </button>
                   {studentProfile && (
                     <span className="badge badge-gold">
-                      ⭐ {studentProfile.xp} XP · {lang === 'ar' ? `مستوى ${studentProfile.level}` : `Lv.${studentProfile.level}`}
+                      <Star size={13} fill="currentColor" />
+                      {studentProfile.xp} XP · {lang === 'ar' ? `مستوى ${studentProfile.level}` : `Lv.${studentProfile.level}`}
                     </span>
                   )}
                 </>

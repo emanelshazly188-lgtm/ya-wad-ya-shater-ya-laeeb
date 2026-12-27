@@ -3,6 +3,7 @@ import { Users, Link2, ShieldCheck, Award } from 'lucide-react';
 import { apiRequest } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { LEARNING_WORLDS } from '../constants/catalog';
+import { AppIcon } from '../components/IconBadge';
 import type { WorldId } from '../types';
 
 export function ParentDashboardPage() {
@@ -112,7 +113,10 @@ export function ParentDashboardPage() {
                   <div>
                     <h2 style={{ margin: 0 }}>{child.full_name}</h2>
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6 }}>
-                      <span className="badge badge-gold">{world.emoji} {world.name_ar}</span>
+                      <span className="badge badge-gold">
+                        <AppIcon name={world.icon} size={14} />
+                        {world.name_ar}
+                      </span>
                       <span className="badge">{child.grade}</span>
                       <span className="badge badge-green">المستوى {child.level} · {child.xp} XP</span>
                     </div>

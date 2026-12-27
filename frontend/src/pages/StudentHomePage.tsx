@@ -9,6 +9,8 @@ import {
   ArrowLeft,
   Copy,
   Check,
+  Compass,
+  Medal,
 } from 'lucide-react';
 import { apiRequest } from '../api/client';
 import { useAuth } from '../context/AuthContext';
@@ -16,6 +18,7 @@ import { useCompanion } from '../context/CompanionContext';
 import { useTheme } from '../context/ThemeContext';
 import { LEARNING_WORLDS, SUBJECT_WORLDS, THEME_OPTIONS } from '../constants/catalog';
 import { AvatarPreview } from '../components/AvatarPreview';
+import { AppIcon } from '../components/IconBadge';
 import type { AuthPayload, StudentProfile } from '../types';
 
 interface ClassroomLessonItem {
@@ -112,7 +115,7 @@ export function StudentHomePage() {
       applyAuthPayload(data);
       const t = THEME_OPTIONS.find((x) => x.id === themeId);
       if (t) {
-        triggerReaction('welcome', `بدّلنا واجهة عالمك لثيم «${t.name_ar}» ${t.icon} — المنهج بنفس الدقة والأسلوب على ذوقك!`);
+        triggerReaction('welcome', `بدّلنا واجهة عالمك لثيم «${t.name_ar}» — المنهج بنفس الدقة والأسلوب على ذوقك!`);
       }
     } catch {
       // ignore
@@ -124,7 +127,7 @@ export function StudentHomePage() {
   const xpIntoLevel = (sp?.xp || 0) % 100;
 
   return (
-    <main className="app-container" style={{ paddingBottom: '5rem' }}>
+    <main className="app-container">
       {/* Personalized World Hero Banner */}
       <section
         className="card card-gold"
@@ -137,20 +140,22 @@ export function StudentHomePage() {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
             <Link to="/student/avatar" title="تخصيص الأفاتار والرفيق">
-              <AvatarPreview config={sp?.avatar_config} size={86} />
+              <AvatarPreview config={sp?.avatar_config} size={90} />
             </Link>
             <div>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 6 }}>
                 <span className="badge badge-gold">
-                  {world.emoji} {world.name_ar}
+                  <AppIcon name={world.icon} size={14} />
+                  {world.name_ar}
                 </span>
                 <span className="badge">
-                  {currentTheme.icon} {currentTheme.name_ar}
+                  <AppIcon name={currentTheme.icon} size={14} />
+                  {currentTheme.name_ar}
                 </span>
                 <span className="badge badge-green">{sp?.grade}</span>
               </div>
               <h1 style={{ margin: '0.2rem 0', fontSize: 'clamp(1.35rem, 2.5vw, 1.85rem)' }}>
-                أهلًا يا {user?.full_name}!
+                أهلًا يا {user?.full_name.replace(/\s*\((حساب تجريبي|ولي أمر تجريبي|تجريبي)\)\s*/g, '')}!
               </h1>
               <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.92rem' }}>
                 {currentTheme.motif_ar}
@@ -203,7 +208,7 @@ export function StudentHomePage() {
           </div>
         </div>
 
-        {/* Instant Theme Switcher (hidden in Focus Mode) */}
+        {/* Instant Theme Switcher */}
         {!focusMode && (
           <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid var(--border-subtle)', display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
             <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 700 }}>بدّل ثيم عالمك:</span>
@@ -214,7 +219,8 @@ export function StudentHomePage() {
                 className={`btn btn-sm ${sp?.theme_id === t.id ? 'btn-primary' : 'btn-ghost'}`}
                 onClick={() => handleQuickThemeSwitch(t.id)}
               >
-                {t.icon} {t.name_ar}
+                <AppIcon name={t.icon} size={14} />
+                {t.name_ar}
               </button>
             ))}
           </div>
@@ -255,7 +261,7 @@ export function StudentHomePage() {
           <div className="card">جاري تحميل فصولك ودروسك...</div>
         ) : classrooms.length === 0 ? (
           <div className="card" style={{ textAlign: 'center', padding: '2rem' }}>
-            <div style={{ fontSize: '2.2rem', marginBottom: 8 }}>🧭</div>
+            <Compass size={38} color="#F5B82E" style={{ marginBottom: 8 }} />
             <h3 style={{ marginTop: 0 }}>لم تنضم لأي فصل دراسي بعد</h3>
             <p style={{ color: 'var(--text-secondary)' }}>
               أدخل كود الفصل من مدرسك في الصندوق بالأعلى (أو جرّب كود الفصل التجريبي <code dir="ltr">MATH7A</code>).
@@ -270,11 +276,12 @@ export function StudentHomePage() {
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
                     <div>
                       <span className="badge" style={{ marginBottom: 4 }}>
-                        {sw.icon} {sw.world_ar} — {cls.subject}
+                        <AppIcon name={sw.icon} size={14} />
+                        {sw.world_ar} — {cls.subject}
                       </span>
                       <h3 style={{ margin: '0.25rem 0 0.15rem' }}>{cls.name}</h3>
                       <div style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-                        المدرس: {cls.teacher_name} · {cls.grade}
+                        المدرس: {cls.teacher_name.replace(/\s*\((حساب تجريبي|ولي أمر تجريبي|تجريبي)\)\s*/g, '')} · {cls.grade}
                       </div>
                     </div>
                     <span className="badge badge-gold">{cls.lessons.length} درس منشور</span>
@@ -335,7 +342,7 @@ export function StudentHomePage() {
         )}
       </section>
 
-      {/* Achievement Center (hidden in Focus Mode) */}
+      {/* Achievement Center */}
       {!focusMode && (
         <section className="card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
@@ -364,7 +371,10 @@ export function StudentHomePage() {
                     padding: '0.85rem',
                   }}
                 >
-                  <div style={{ fontWeight: 800, color: 'var(--accent-primary)' }}>🏅 {a.title_ar}</div>
+                  <div style={{ fontWeight: 800, color: 'var(--accent-primary)', display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <Medal size={16} />
+                    {a.title_ar}
+                  </div>
                   <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 4 }}>{a.description_ar}</div>
                   <div style={{ fontSize: '0.76rem', color: '#4ade80', marginTop: 6, fontWeight: 700 }}>+{a.xp_reward} XP</div>
                 </div>

@@ -1,8 +1,8 @@
 # Assets & Font Licenses
 
-1. **Original Mascots, Companions & Brand Logo (`frontend/src/components/BrandLogo.tsx`, `CompanionWidget.tsx`, `AvatarPreview.tsx`)**
-   - Authored specifically as original inline SVG artwork for *يا واد يا شاطر يا لعيب*.
-   - Zero copyrighted anime, football club, or commercial mascot imagery is used.
+1. **Original Character Artwork, Companions & Brand Logo (`frontend/public/assets/characters/*`, `frontend/src/components/BrandLogo.tsx`)**
+   - Original Egyptian anime and chibi character illustrations (student boy, hijabi student girl, teacher, parents, floating pixel cloud-bot, cartoon racing car, turbo moto-bot, Egyptian falcon, baby lion, smart panda, astronaut, book-bot) authored specifically for *يا واد يا شاطر يا لعيب*.
+   - Zero copyrighted anime, football club, brand logo, or commercial mascot imagery is used.
 
 2. **Icons (`lucide-react`)**
    - License: ISC License (open source, commercial-friendly).

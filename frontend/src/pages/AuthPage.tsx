@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { KeyRound, LogIn, UserPlus, Sparkles } from 'lucide-react';
+import { KeyRound, LogIn, UserPlus, Sparkles, GraduationCap, BookOpenCheck, Users, Cpu } from 'lucide-react';
 import { apiRequest } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useCompanion } from '../context/CompanionContext';
@@ -109,7 +109,7 @@ export function AuthPage() {
   }
 
   return (
-    <main className="app-container" style={{ maxWidth: 920, paddingBottom: '4rem' }}>
+    <main className="app-container" style={{ maxWidth: 940 }}>
       <div className="grid-2" style={{ alignItems: 'start' }}>
         <section className="card card-gold">
           <div style={{ display: 'flex', gap: 8, marginBottom: '1.2rem', flexWrap: 'wrap' }}>
@@ -162,9 +162,9 @@ export function AuthPage() {
                   <label className="label">اختر نوع حسابك</label>
                   <div className="grid-3">
                     {[
-                      { id: 'student', label: '🎓 طالب' },
-                      { id: 'teacher', label: '👨‍🏫 مدرس' },
-                      { id: 'parent', label: '👨‍👩‍👧 ولي أمر' },
+                      { id: 'student', label: 'طالب', icon: <GraduationCap size={16} /> },
+                      { id: 'teacher', label: 'مدرس', icon: <BookOpenCheck size={16} /> },
+                      { id: 'parent', label: 'ولي أمر', icon: <Users size={16} /> },
                     ].map((r) => (
                       <button
                         key={r.id}
@@ -172,6 +172,7 @@ export function AuthPage() {
                         className={`btn btn-sm ${role === r.id ? 'btn-primary' : 'btn-ghost'}`}
                         onClick={() => setRole(r.id as 'student' | 'teacher' | 'parent')}
                       >
+                        {r.icon}
                         {r.label}
                       </button>
                     ))}
@@ -264,7 +265,7 @@ export function AuthPage() {
           </form>
         </section>
 
-        {/* Clearly Distinguished Demo Accounts Card */}
+        {/* Clearly Distinguished Demo Accounts Card with Character Thumbnails */}
         <section className="card">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
             <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -279,49 +280,62 @@ export function AuthPage() {
           </p>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <button
-              type="button"
-              className="btn btn-ghost"
-              style={{ justifyContent: 'space-between' }}
-              disabled={busy}
-              onClick={() => quickDemoLogin('teacher@demo.ywysyl.edu', 'Demo1234!')}
-            >
-              <span>👨‍🏫 دخول كـ مدرس (أ. كريم — فصل MATH7A)</span>
-              <span className="badge">تجريبي</span>
-            </button>
-
-            <button
-              type="button"
-              className="btn btn-ghost"
-              style={{ justifyContent: 'space-between' }}
-              disabled={busy}
-              onClick={() => quickDemoLogin('student@demo.ywysyl.edu', 'Demo1234!')}
-            >
-              <span>🎓 دخول كـ طالب (آدم — عالم الأبطال)</span>
-              <span className="badge badge-gold">تجريبي</span>
-            </button>
-
-            <button
-              type="button"
-              className="btn btn-ghost"
-              style={{ justifyContent: 'space-between' }}
-              disabled={busy}
-              onClick={() => quickDemoLogin('parent@demo.ywysyl.edu', 'Demo1234!')}
-            >
-              <span>👨‍👩‍👧 دخول كـ ولي أمر (مرتبط بآدم)</span>
-              <span className="badge badge-green">تجريبي</span>
-            </button>
-
-            <button
-              type="button"
-              className="btn btn-ghost"
-              style={{ justifyContent: 'space-between' }}
-              disabled={busy}
-              onClick={() => quickDemoLogin('admin@demo.ywysyl.edu', 'Admin1234!')}
-            >
-              <span>⚙️ دخول كـ مشرف (إعدادات الذكاء الاصطناعي)</span>
-              <span className="badge badge-warn">Admin</span>
-            </button>
+            {[
+              {
+                email: 'teacher@demo.ywysyl.edu',
+                pass: 'Demo1234!',
+                label: 'دخول كـ مدرس (أ. كريم — فصل MATH7A)',
+                badge: 'تجريبي',
+                badgeClass: 'badge',
+                img: '/assets/characters/teacher-hero.jpg',
+              },
+              {
+                email: 'student@demo.ywysyl.edu',
+                pass: 'Demo1234!',
+                label: 'دخول كـ طالب (آدم — عالم الأبطال)',
+                badge: 'تجريبي',
+                badgeClass: 'badge badge-gold',
+                img: '/assets/characters/student-boy.jpg',
+              },
+              {
+                email: 'parent@demo.ywysyl.edu',
+                pass: 'Demo1234!',
+                label: 'دخول كـ ولي أمر (مرتبط بآدم)',
+                badge: 'تجريبي',
+                badgeClass: 'badge badge-green',
+                img: '/assets/characters/parent-hero.jpg',
+              },
+              {
+                email: 'admin@demo.ywysyl.edu',
+                pass: 'Admin1234!',
+                label: 'دخول كـ مشرف (إعدادات الذكاء الاصطناعي)',
+                badge: 'Admin',
+                badgeClass: 'badge badge-warn',
+                img: '/assets/characters/companion-cloudbot.jpg',
+              },
+            ].map((demo) => (
+              <button
+                key={demo.email}
+                type="button"
+                className="btn btn-ghost"
+                style={{ justifyContent: 'space-between', padding: '0.55rem 0.85rem' }}
+                disabled={busy}
+                onClick={() => quickDemoLogin(demo.email, demo.pass)}
+              >
+                <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <img
+                    src={demo.img}
+                    alt={demo.label}
+                    style={{ width: 34, height: 34, borderRadius: 10, objectFit: 'cover', border: '1.5px solid var(--border-accent)' }}
+                  />
+                  <span>{demo.label}</span>
+                </span>
+                <span className={demo.badgeClass}>
+                  {demo.badge === 'Admin' && <Cpu size={12} />}
+                  {demo.badge}
+                </span>
+              </button>
+            ))}
           </div>
         </section>
       </div>
