@@ -11,6 +11,7 @@ import { StudentOnboardingPage } from './pages/StudentOnboardingPage';
 import { TeacherOnboardingPage } from './pages/TeacherOnboardingPage';
 import { ParentOnboardingPage } from './pages/ParentOnboardingPage';
 import { StudentHomePage } from './pages/StudentHomePage';
+import { StudentSubjectHubPage } from './pages/StudentSubjectHubPage';
 import { LessonWorkspacePage } from './pages/LessonWorkspacePage';
 import { AvatarStudioPage } from './pages/AvatarStudioPage';
 import { TeacherDashboardPage } from './pages/TeacherDashboardPage';
@@ -71,6 +72,14 @@ function AppShell() {
           element={
             <ProtectedRoute roles={['student']}>
               <StudentHomePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/student/classroom/:classroomId"
+          element={
+            <ProtectedRoute roles={['student']}>
+              <StudentSubjectHubPage />
             </ProtectedRoute>
           }
         />

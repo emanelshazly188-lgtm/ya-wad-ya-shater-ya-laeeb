@@ -80,7 +80,10 @@ export function seedDefaults(db) {
 
   // 3. Seed Realistic Demo Accounts + Classroom + Published Sample Lesson (only if not yet seeded)
   const existingTeacher = db.prepare('SELECT id FROM users WHERE email = ?').get('teacher@demo.ywysyl.edu');
-  if (existingTeacher) return;
+  if (existingTeacher) {
+    seedDemoCmsContent(db);
+    return;
+  }
 
   const teacherId = uid();
   const studentId = uid();
@@ -266,5 +269,131 @@ export function seedDefaults(db) {
     'درس جديد من أ. كريم منصور!',
     'تم نشر درس «حل المعادلات الخطية من الدرجة الأولى» مع كشكول ذكي واختبار تفاعلي.',
     'lesson'
+  );
+
+  seedDemoCmsContent(db);
+}
+
+function seedDemoCmsContent(db) {
+  const existingUnits = db.prepare('SELECT COUNT(*) as c FROM course_units').get();
+  if (existingUnits && existingUnits.c > 0) return;
+
+  const classroom = db.prepare("SELECT id, teacher_id FROM classrooms WHERE join_code = 'MATH7A'").get();
+  const student = db.prepare("SELECT id FROM users WHERE email = 'student@demo.ywysyl.edu'").get();
+  if (!classroom) return;
+
+  const unit1Id = uid();
+  const unit2Id = uid();
+  db.prepare(
+    `INSERT INTO course_units (id, classroom_id, teacher_id, title, description, order_index)
+     VALUES (?, ?, ?, 'الوحدة الأولى: الجبر والمعادلات الخطية', 'مفاهيم المعادلات وطرق الحل والتطبيقات العملية.', 1)`
+  ).run(unit1Id, classroom.id, classroom.teacher_id);
+  db.prepare(
+    `INSERT INTO course_units (id, classroom_id, teacher_id, title, description, order_index)
+     VALUES (?, ?, ?, 'الوحدة الثانية: النسبة والتناسب والهندسة', 'تطبيقات النسبة ومساحات الأشكال الهندسية.', 2)`
+  ).run(unit2Id, classroom.id, classroom.teacher_id);
+
+  // Sample Student Group
+  const groupId = uid();
+  db.prepare(
+    `INSERT INTO student_groups (id, classroom_id, teacher_id, name, description)
+     VALUES (?, ?, ?, 'مجموعة أبطال التميز', 'تمارين إضافية وتحديات متقدمة للطلاب المتفوقين.')`
+  ).run(groupId, classroom.id, classroom.teacher_id);
+  if (student) {
+    db.prepare('INSERT OR IGNORE INTO student_group_members (id, group_id, student_id) VALUES (?, ?, ?)').run(
+      uid(),
+      groupId,
+      student.id
+    );
+  }
+
+  // 1. Video Explanation (YouTube official embed)
+  db.prepare(
+    `INSERT INTO content_items (
+      id, classroom_id, unit_id, teacher_id, title, description, content_type, storage_mode,
+      external_url, embed_url, status, visibility
+    ) VALUES (?, ?, ?, ?, 'فيديو شرح: حل المعادلات الخطية خطوة بخطوة',
+      'شرح مرئي مبسّط لطريقة نقل الحدود والتعويض للتحقق من الحل.',
+      'video', 'external_url',
+      'https://www.youtube.com/watch?v=9DxrFfMgNuA',
+      'https://www.youtube-nocookie.com/embed/9DxrFfMgNuA',
+      'published', 'classroom')`
+  ).run(uid(), classroom.id, unit1Id, classroom.teacher_id);
+
+  // 2. External Educational Link
+  db.prepare(
+    `INSERT INTO content_items (
+      id, classroom_id, unit_id, teacher_id, title, description, content_type, storage_mode,
+      external_url, status, visibility
+    ) VALUES (?, ?, ?, ?, 'بنك المعرفة المصري — مصادر الجبر التفاعلية',
+      'مصدر إضافي موثوق لاستكشاف تدريبات وتمارين إضافية في الجبر والهندسة.',
+      'external_link', 'external_url',
+      'https://www.ekb.eg/',
+      'published', 'all_students')`
+  ).run(uid(), classroom.id, unit1Id, classroom.teacher_id);
+
+  // 3. Assignment with Due Date
+  const dueDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+  db.prepare(
+    `INSERT INTO content_items (
+      id, classroom_id, unit_id, teacher_id, title, description, content_type, storage_mode,
+      due_at, max_grade, status, visibility
+    ) VALUES (?, ?, ?, ?, 'واجب الوحدة الأولى: 3 مسائل تطبيقية على المعادلات',
+      'أوجد قيمة المجهول س في المعادلات الآتية مع كتابة خطوات التحقق:\n1) 4س - 8 = 12\n2) 3س + 5 = 20\n3) 2(س + 1) = 10',
+      'assignment', 'external_url',
+      ?, 20, 'published', 'classroom')`
+  ).run(uid(), classroom.id, unit1Id, classroom.teacher_id, dueDate);
+
+  // 4. Standalone Electronic Exam stored relationally in DB
+  const examId = uid();
+  db.prepare(
+    `INSERT INTO content_items (
+      id, classroom_id, unit_id, teacher_id, title, description, content_type, storage_mode,
+      max_grade, status, visibility
+    ) VALUES (?, ?, ?, ?, 'امتحان إلكتروني سريع: أبطال المعادلات',
+      'امتحان تفاعلي مصحّح تلقائيًا لقياس فهمك لخطوات حل المعادلة الخطية.',
+      'exam', 'database_exam',
+      30, 'published', 'classroom')`
+  ).run(examId, classroom.id, unit1Id, classroom.teacher_id);
+
+  const insertQ = db.prepare(
+    `INSERT INTO cms_exam_questions (id, content_item_id, order_index, question_type, prompt, options_json, correct_answer, points, hint, explanation)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  );
+  insertQ.run(
+    uid(),
+    examId,
+    0,
+    'mcq',
+    'ما قيمة س في المعادلة: 5س - 10 = 15؟',
+    JSON.stringify(['س = 5', 'س = 3', 'س = 1', 'س = 25']),
+    'س = 5',
+    10,
+    'أضف 10 للطرفين أولًا لتصبح 5س = 25 ثم اقسم على 5.',
+    '5س = 25 ⇐ س = 5.'
+  );
+  insertQ.run(
+    uid(),
+    examId,
+    1,
+    'true_false',
+    'صح أم خطأ: إذا كانت 2س = 14 فإن قيمة س تساوي 7.',
+    JSON.stringify(['صح', 'خطأ']),
+    'صح',
+    10,
+    'اقسم 14 على 2.',
+    '14 ÷ 2 = 7، إذن العبارة صحيحة.'
+  );
+  insertQ.run(
+    uid(),
+    examId,
+    2,
+    'fill_blank',
+    'أكمل: إذا كان س + 9 = 17 فإن س = ______.',
+    JSON.stringify([]),
+    '8',
+    10,
+    'اطرح 9 من 17.',
+    '17 - 9 = 8.'
   );
 }

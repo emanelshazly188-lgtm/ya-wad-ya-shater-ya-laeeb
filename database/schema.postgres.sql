@@ -286,3 +286,121 @@ CREATE TABLE IF NOT EXISTS consent_records (
   granted BOOLEAN NOT NULL DEFAULT FALSE,
   recorded_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- ============================================================================
+-- 10. Dynamic Educational Content Management System (LMS)
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS course_units (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  classroom_id UUID NOT NULL REFERENCES classrooms(id) ON DELETE CASCADE,
+  teacher_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  description TEXT DEFAULT '',
+  order_index INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS student_groups (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  classroom_id UUID NOT NULL REFERENCES classrooms(id) ON DELETE CASCADE,
+  teacher_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  description TEXT DEFAULT '',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS student_group_members (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  group_id UUID NOT NULL REFERENCES student_groups(id) ON DELETE CASCADE,
+  student_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  added_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (group_id, student_id)
+);
+
+CREATE TABLE IF NOT EXISTS content_items (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  classroom_id UUID NOT NULL REFERENCES classrooms(id) ON DELETE CASCADE,
+  unit_id UUID REFERENCES course_units(id) ON DELETE SET NULL,
+  teacher_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  description TEXT DEFAULT '',
+  content_type TEXT NOT NULL CHECK (content_type IN ('video', 'exam', 'pdf', 'external_link', 'assignment', 'pdf_exam', 'image', 'audio')),
+  storage_mode TEXT NOT NULL CHECK (storage_mode IN ('file_storage', 'external_url', 'database_exam')),
+  file_stored_name TEXT DEFAULT '',
+  file_original_name TEXT DEFAULT '',
+  file_mime_type TEXT DEFAULT '',
+  file_size_bytes BIGINT NOT NULL DEFAULT 0,
+  external_url TEXT DEFAULT '',
+  embed_url TEXT DEFAULT '',
+  due_at TIMESTAMPTZ,
+  max_grade DOUBLE PRECISION NOT NULL DEFAULT 100,
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'published')),
+  visibility TEXT NOT NULL DEFAULT 'classroom' CHECK (visibility IN ('all_students', 'classroom', 'group')),
+  target_group_id UUID REFERENCES student_groups(id) ON DELETE SET NULL,
+  publish_at TIMESTAMPTZ,
+  hide_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS cms_exam_questions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  content_item_id UUID NOT NULL REFERENCES content_items(id) ON DELETE CASCADE,
+  order_index INTEGER NOT NULL DEFAULT 0,
+  question_type TEXT NOT NULL DEFAULT 'mcq',
+  prompt TEXT NOT NULL,
+  options_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  correct_answer TEXT NOT NULL,
+  points DOUBLE PRECISION NOT NULL DEFAULT 1,
+  hint TEXT DEFAULT '',
+  explanation TEXT DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS cms_exam_submissions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  content_item_id UUID NOT NULL REFERENCES content_items(id) ON DELETE CASCADE,
+  student_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  answers_json JSONB NOT NULL,
+  score DOUBLE PRECISION NOT NULL,
+  max_score DOUBLE PRECISION NOT NULL,
+  percentage DOUBLE PRECISION NOT NULL,
+  xp_awarded INTEGER NOT NULL DEFAULT 0,
+  submitted_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS assignment_submissions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  content_item_id UUID NOT NULL REFERENCES content_items(id) ON DELETE CASCADE,
+  student_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  submission_text TEXT DEFAULT '',
+  file_stored_name TEXT DEFAULT '',
+  file_original_name TEXT DEFAULT '',
+  file_mime_type TEXT DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'submitted',
+  grade DOUBLE PRECISION,
+  teacher_feedback TEXT DEFAULT '',
+  submitted_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  graded_at TIMESTAMPTZ,
+  UNIQUE (content_item_id, student_id)
+);
+
+CREATE TABLE IF NOT EXISTS video_progress (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  content_item_id UUID NOT NULL REFERENCES content_items(id) ON DELETE CASCADE,
+  student_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  position_seconds DOUBLE PRECISION NOT NULL DEFAULT 0,
+  duration_seconds DOUBLE PRECISION NOT NULL DEFAULT 0,
+  completed BOOLEAN NOT NULL DEFAULT FALSE,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (content_item_id, student_id)
+);
+
+CREATE TABLE IF NOT EXISTS video_notes (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  content_item_id UUID NOT NULL REFERENCES content_items(id) ON DELETE CASCADE,
+  student_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  timestamp_seconds DOUBLE PRECISION NOT NULL DEFAULT 0,
+  note_text TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

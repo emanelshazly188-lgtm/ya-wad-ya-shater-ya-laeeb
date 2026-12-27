@@ -284,7 +284,13 @@ export function StudentHomePage() {
                         المدرس: {cls.teacher_name.replace(/\s*\((حساب تجريبي|ولي أمر تجريبي|تجريبي)\)\s*/g, '')} · {cls.grade}
                       </div>
                     </div>
-                    <span className="badge badge-gold">{cls.lessons.length} درس منشور</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                      <span className="badge badge-gold">{cls.lessons.length} درس منشور</span>
+                      <Link to={`/student/classroom/${cls.id}`} className="btn btn-primary btn-sm">
+                        افتح مكتبة المادة (فيديوهات، ملفات، امتحانات، واجبات)
+                        <ArrowLeft size={15} />
+                      </Link>
+                    </div>
                   </div>
 
                   {cls.lessons.length === 0 ? (

@@ -12,6 +12,7 @@ import { createMaterialsRouter } from './routes/materials.mjs';
 import { createNotebooksRouter } from './routes/notebooks.mjs';
 import { createQuizzesRouter } from './routes/quizzes.mjs';
 import { createAdminAiRouter } from './routes/admin_ai.mjs';
+import { createCmsRouter } from './routes/cms.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -47,6 +48,7 @@ export function createApp({ dbPath, uploadDir } = {}) {
   app.use('/api/materials', createMaterialsRouter(db, requireAuth, resolvedUploadDir));
   app.use('/api/notebooks', createNotebooksRouter(db, requireAuth));
   app.use('/api/quizzes', createQuizzesRouter(db, requireAuth));
+  app.use('/api/cms', createCmsRouter(db, requireAuth, resolvedUploadDir));
   app.use('/api/admin/ai', createAdminAiRouter(db, requireAuth));
   // Safe authenticated AI status shortcut
   app.get('/api/ai/status', requireAuth, (_req, res) => {

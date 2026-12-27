@@ -385,3 +385,178 @@ test('Admin AI Provider Controls, Key Security, Invalid Uploads & Password Recov
   });
   assert.equal(newLogin.status, 200);
 });
+
+test('Dynamic LMS Content Management: 8 Types, Storage Separation, Visibility, Scheduling, Drafts, Exams & Assignments', async () => {
+  // Login as demo teacher & demo student + register a second student NOT in the target group
+  const tLogin = await api('/api/auth/login', {
+    method: 'POST',
+    body: { email: 'teacher@demo.ywysyl.edu', password: 'Demo1234!' },
+  });
+  const teacherToken = tLogin.data.token;
+
+  const s1Login = await api('/api/auth/login', {
+    method: 'POST',
+    body: { email: 'student@demo.ywysyl.edu', password: 'Demo1234!' },
+  });
+  const s1Token = s1Login.data.token;
+  const s1Id = s1Login.data.user.id;
+
+  const s2Reg = await api('/api/auth/register', {
+    method: 'POST',
+    body: { full_name: 'عمر خالد', email: 'omar.lms@school.eg', password: 'StudentPass123!', role: 'student' },
+  });
+  const s2Token = s2Reg.data.token;
+
+  const tClasses = await api('/api/classrooms', { token: teacherToken });
+  const classroom = tClasses.data.classrooms[0];
+
+  // Second student joins classroom
+  await api('/api/classrooms/join', { method: 'POST', token: s2Token, body: { join_code: classroom.join_code } });
+
+  // 1. Dynamically create a new Unit and a targeted Student Group (only containing s1!)
+  const unitRes = await api(`/api/cms/classrooms/${classroom.id}/units`, {
+    method: 'POST',
+    token: teacherToken,
+    body: { title: 'الوحدة الثالثة: الكسور العشرية', description: 'وحدة مضافة ديناميكيًا من لوحة المدرس' },
+  });
+  assert.equal(unitRes.status, 201);
+  const unitId = unitRes.data.unit.id;
+
+  const groupRes = await api(`/api/cms/classrooms/${classroom.id}/groups`, {
+    method: 'POST',
+    token: teacherToken,
+    body: { name: 'مجموعة التدريب الخاص', member_ids: [s1Id] },
+  });
+  assert.equal(groupRes.status, 201);
+  const groupId = groupRes.data.group.id;
+
+  // 2. Upload a real PDF file to file storage (storage_mode = 'file_storage') for target group ONLY
+  const pdfForm = new FormData();
+  pdfForm.append('classroom_id', classroom.id);
+  pdfForm.append('unit_id', unitId);
+  pdfForm.append('content_type', 'pdf');
+  pdfForm.append('title', 'ملزمة المجموعة الخاصة PDF');
+  pdfForm.append('status', 'published');
+  pdfForm.append('visibility', 'group');
+  pdfForm.append('target_group_id', groupId);
+  pdfForm.append('file', new Blob(['%PDF-1.4\nSample PDF Content'], { type: 'application/pdf' }), 'notes.pdf');
+
+  const pdfRes = await api('/api/cms/items', { method: 'POST', token: teacherToken, formData: pdfForm });
+  assert.equal(pdfRes.status, 201);
+  assert.equal(pdfRes.data.item.storage_mode, 'file_storage');
+  const groupPdfId = pdfRes.data.item.id;
+
+  // 3. Create a Draft item & a Future-scheduled item & an Expired item
+  const draftForm = new FormData();
+  draftForm.append('classroom_id', classroom.id);
+  draftForm.append('content_type', 'external_link');
+  draftForm.append('title', 'مسودة رابط غير منشور');
+  draftForm.append('external_url', 'https://example.org/draft');
+  draftForm.append('status', 'draft');
+  const draftRes = await api('/api/cms/items', { method: 'POST', token: teacherToken, formData: draftForm });
+  assert.equal(draftRes.status, 201);
+
+  const futureForm = new FormData();
+  futureForm.append('classroom_id', classroom.id);
+  futureForm.append('content_type', 'external_link');
+  futureForm.append('title', 'محتوى مجدول للمستقبل');
+  futureForm.append('external_url', 'https://example.org/future');
+  futureForm.append('status', 'published');
+  futureForm.append('publish_at', new Date(Date.now() + 86400000).toISOString());
+  const futureRes = await api('/api/cms/items', { method: 'POST', token: teacherToken, formData: futureForm });
+  assert.equal(futureRes.status, 201);
+
+  const expiredForm = new FormData();
+  expiredForm.append('classroom_id', classroom.id);
+  expiredForm.append('content_type', 'external_link');
+  expiredForm.append('title', 'محتوى منتهي الصلاحية');
+  expiredForm.append('external_url', 'https://example.org/expired');
+  expiredForm.append('status', 'published');
+  expiredForm.append('hide_at', new Date(Date.now() - 3600000).toISOString());
+  const expiredRes = await api('/api/cms/items', { method: 'POST', token: teacherToken, formData: expiredForm });
+  assert.equal(expiredRes.status, 201);
+
+  // 4. Create a relational Electronic Exam (storage_mode = 'database_exam')
+  const examForm = new FormData();
+  examForm.append('classroom_id', classroom.id);
+  examForm.append('unit_id', unitId);
+  examForm.append('content_type', 'exam');
+  examForm.append('title', 'امتحان الكسور الإلكتروني');
+  examForm.append('status', 'published');
+  examForm.append('visibility', 'classroom');
+  examForm.append(
+    'questions',
+    JSON.stringify([
+      { question_type: 'mcq', prompt: 'نصف العشرة يساوي؟', options: ['5', '4', '6', '2'], correct_answer: '5', points: 10 },
+      { question_type: 'true_false', prompt: '0.5 يساوي 1/2', options: ['صح', 'خطأ'], correct_answer: 'صح', points: 10 },
+    ])
+  );
+  const examRes = await api('/api/cms/items', { method: 'POST', token: teacherToken, formData: examForm });
+  assert.equal(examRes.status, 201);
+  assert.equal(examRes.data.item.storage_mode, 'database_exam');
+  const examId = examRes.data.item.id;
+
+  // 5. Verify Student 1 (in group) vs Student 2 (NOT in group) visibility & schedule filtering
+  const s1Hub = await api(`/api/cms/student/classroom/${classroom.id}`, { token: s1Token });
+  assert.equal(s1Hub.status, 200);
+  assert.ok(s1Hub.data.sections.files.some((f) => f.id === groupPdfId), 'Group member must see group PDF');
+  assert.ok(!s1Hub.data.sections.links.some((l) => l.title.includes('مسودة')), 'Draft must stay hidden');
+  assert.ok(!s1Hub.data.sections.links.some((l) => l.title.includes('مجدول')), 'Future publish_at must stay hidden');
+  assert.ok(!s1Hub.data.sections.links.some((l) => l.title.includes('منتهي')), 'Past hide_at must stay hidden');
+
+  const s2Hub = await api(`/api/cms/student/classroom/${classroom.id}`, { token: s2Token });
+  assert.equal(s2Hub.status, 200);
+  assert.ok(!s2Hub.data.sections.files.some((f) => f.id === groupPdfId), 'Non-group student must NOT see group PDF');
+
+  // Verify direct file download enforces group access control (200 for s1, 403 for s2!)
+  const s1File = await fetch(`${baseUrl}/api/cms/files/${groupPdfId}`, { headers: { Authorization: `Bearer ${s1Token}` } });
+  assert.equal(s1File.status, 200);
+  const s2File = await fetch(`${baseUrl}/api/cms/files/${groupPdfId}`, { headers: { Authorization: `Bearer ${s2Token}` } });
+  assert.equal(s2File.status, 403);
+
+  // 6. Student takes the Electronic Exam & receives auto-graded score
+  const targetExam = s1Hub.data.sections.exams.find((e) => e.id === examId);
+  assert.ok(targetExam && targetExam.questions.length === 2);
+  const exSub = await api(`/api/cms/exams/${examId}/submit`, {
+    method: 'POST',
+    token: s1Token,
+    body: { answers: { [targetExam.questions[0].id]: '5', [targetExam.questions[1].id]: 'صح' } },
+  });
+  assert.equal(exSub.status, 201);
+  assert.equal(exSub.data.percentage, 100);
+
+  // 7. Student submits Assignment & Teacher grades it
+  const assignment = s1Hub.data.sections.assignments[0];
+  assert.ok(assignment);
+  const aForm = new FormData();
+  aForm.append('submission_text', '1) س = 5، 2) س = 5، 3) س = 4');
+  const aSub = await api(`/api/cms/assignments/${assignment.id}/submit`, {
+    method: 'POST',
+    token: s1Token,
+    formData: aForm,
+  });
+  assert.equal(aSub.status, 201);
+
+  const gradeRes = await api(`/api/cms/assignments/submissions/${aSub.data.submission.id}/grade`, {
+    method: 'PUT',
+    token: teacherToken,
+    body: { grade: 19, teacher_feedback: 'حل مرتب وممتاز جدًا!' },
+  });
+  assert.equal(gradeRes.status, 200);
+  assert.equal(gradeRes.data.submission.grade, 19);
+
+  // 8. Video progress & timestamped note persistence
+  const video = s1Hub.data.sections.videos[0];
+  const vpRes = await api(`/api/cms/videos/${video.id}/progress`, {
+    method: 'PUT',
+    token: s1Token,
+    body: { position_seconds: 125, duration_seconds: 300 },
+  });
+  assert.equal(vpRes.status, 200);
+  const vnRes = await api(`/api/cms/videos/${video.id}/notes`, {
+    method: 'POST',
+    token: s1Token,
+    body: { timestamp_seconds: 125, note_text: 'خطوة القسمة على معامل س مهمة جدًا' },
+  });
+  assert.equal(vnRes.status, 201);
+});
